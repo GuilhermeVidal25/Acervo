@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; img-src acervo-img:; style-src 'self' file: 'unsafe-inline'">
+<title>Acervo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="at-home">
+
+<section id="home">
+  <h1>Acervo</h1>
+  <div class="cards">
+    <button class="card" data-cmd="new">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <b>Criar nova nota</b><span>Começar uma página em branco</span>
+    </button>
+    <button class="card" data-cmd="newSheet">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M3.5 14.8h17M10 4.5v15"/></svg>
+      <b>Criar planilha</b><span>Tabelas, contas e fórmulas</span>
+    </button>
+    <button class="card" data-cmd="open">
+      <svg viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2h9v10h-17z"/></svg>
+      <b>Abrir arquivo</b><span>Nota (.md, .txt) ou planilha (.csv)</span>
+    </button>
+  </div>
+  <input id="search" type="search" placeholder="Buscar em todas as notas  (⇧⌘F)" spellcheck="false" autocomplete="off">
+  <div id="projects"></div>
+  <button id="openGraph" data-cmd="graph"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="5" r="2.3"/><circle cx="13" cy="18" r="2.3"/><path d="M8.2 6.7 15.7 5.3M7 9l5 7M17 7l-3 9"/></svg>Ver grafo das notas</button>
+  <h2 id="listTitle">Recentes</h2>
+  <div id="recents"></div>
+</section>
+
+<header id="bar">
+  <div class="group">
+    <button data-cmd="home" title="Início (⇧⌘H)"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <button data-menu="copy" title="Copiar"><svg viewBox="0 0 24 24"><rect x="8" y="7" width="11" height="14" rx="2"/><path d="M5 17V5a2 2 0 0 1 2-2h8"/></svg><i></i></button>
+    <span id="status"></span>
+  </div>
+  <div class="group">
+    <button data-cmd="localGraph" title="Grafo desta nota (⇧⌘L)"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="5" r="2.3"/><circle cx="13" cy="18" r="2.3"/><path d="M8.2 6.7 15.7 5.3M7 9l5 7M17 7l-3 9"/></svg>Grafo</button>
+    <button data-menu="mode"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg><span id="modeName">Edição</span><i></i></button>
+    <hr>
+    <button data-menu="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg>Compartilhar</button>
+  </div>
+</header>
+
+<div id="tools">
+  <select id="block" title="Estilo do bloco">
+    <option value="p">Texto</option><option value="h1">Título 1</option><option value="h2">Título 2</option><option value="h3">Título 3</option>
+    <option value="quote">Citação</option><option value="code">Código</option>
+  </select>
+  <select id="font" title="Fonte do trecho selecionado">
+    <option value="">Fonte</option><option value="-apple-system">Sistema</option><option value="New York">New York</option><option value="Charter">Charter</option>
+    <option value="Georgia">Georgia</option><option value="Helvetica Neue">Helvetica Neue</option><option value="Avenir Next">Avenir Next</option>
+    <option value="Times New Roman">Times New Roman</option><option value="Menlo">Menlo</option>
+  </select>
+  <hr>
+  <button data-cmd="bold" title="Negrito (⌘B)"><b>B</b></button>
+  <button data-cmd="italic" title="Itálico (⌘I)"><em>I</em></button>
+  <button data-cmd="underline" title="Sublinhado (⌘U)"><u>U</u></button>
+  <button data-cmd="strikeThrough" title="Tachado"><s>S</s></button>
+  <button data-cmd="link" title="Link (⌘K)">Link</button>
+  <hr>
+  <button data-cmd="ul" title="Lista">• Lista</button>
+  <button data-cmd="ol" title="Lista numerada">1. Lista</button>
+  <button data-cmd="task" title="Tarefas">☐ Tarefas</button>
+  <button data-cmd="table" title="Tabela">Tabela</button>
+  <button data-cmd="image" title="Imagem (⇧⌘I)">Imagem</button>
+</div>
+
+<div id="tableTools">
+  <button data-cmd="rowAdd">+ linha</button><button data-cmd="colAdd">+ coluna</button>
+  <button data-cmd="rowDel">− linha</button><button data-cmd="colDel">− coluna</button><button data-cmd="tableDel">Excluir tabela</button>
+</div>
+
+<div id="sheetTools">
+  <button data-cmd="rowAdd">+ linha</button><button data-cmd="colAdd">+ coluna</button><button data-cmd="rowDel">− linha</button><button data-cmd="colDel">− coluna</button>
+  <hr>
+  <button data-cmd="sum" title="Somar a seleção ou os números acima">Σ Soma</button>
+</div>
+
+<section id="sheet">
+  <input id="sheetTitle" placeholder="Sem título" spellcheck="false">
+  <div class="formula"><span id="cellName">A1</span><input id="formula" placeholder="Valor ou fórmula, como =SOMA(A1:A5)" spellcheck="false" autocomplete="off"></div>
+  <div class="grid"><table></table></div>
+</section>
+
+<section id="graph">
+  <canvas></canvas>
+  <div class="graphBar">
+    <button data-cmd="home">‹ Início</button>
+    <input id="graphSearch" type="search" placeholder="Destacar nota" spellcheck="false" autocomplete="off">
+    <label>Cores <select id="graphColor"><option value="project">por projeto</option><option value="tag">por #tag</option></select></label>
+    <label><input type="checkbox" id="graphTags"> Tags</label>
+    <label><input type="checkbox" id="graphOrphans" checked> Notas soltas</label>
+    <button data-cmd="graphFit">Centralizar</button>
+  </div>
+  <div id="legend"></div>
+  <div id="graphInfo"></div>
+</section>
+
+<aside id="local">
+  <header><b>Grafo local</b>
+    <select id="depth" title="Distância"><option value="1">1 passo</option><option value="2">2 passos</option></select>
+    <button data-cmd="localGraph" title="Fechar">✕</button>
+  </header>
+  <canvas></canvas>
+</aside>
+
+<nav id="outline"></nav>
+<main id="page"><div id="editor" contenteditable="true" spellcheck="true"></div></main>
+<div id="menu"></div>
+
+<script src="markdown.js"></script>
+<script src="sheet.js"></script>
+<script src="graph.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
