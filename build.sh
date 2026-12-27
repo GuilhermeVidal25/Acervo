@@ -7,7 +7,7 @@ shift || true
 APP="$OUT/Acervo.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-swiftc -O -swift-version 5 "$@" Sources/main.swift -o "$APP/Contents/MacOS/Acervo"
+swiftc -O -swift-version 5 "$@" Sources/main.swift Sources/voice.swift -o "$APP/Contents/MacOS/Acervo"
 swiftc -O -swift-version 5 Sources/mcp.swift -o "$APP/Contents/MacOS/acervo-mcp"
 cp Resources/* "$APP/Contents/Resources/"
 swiftc -swift-version 5 icone.swift -o "$OUT/icone"
@@ -27,6 +27,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>O Acervo usa o microfone para transcrever o que você fala quando você clica em Ditar.</string>
   <key>CFBundleDocumentTypes</key><array><dict>
     <key>CFBundleTypeName</key><string>Markdown</string>
     <key>CFBundleTypeRole</key><string>Editor</string>

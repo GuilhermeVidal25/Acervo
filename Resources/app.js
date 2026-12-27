@@ -316,6 +316,7 @@ const actions = {
   new: newNote,
   home: goHome,
   graph: showGraph,
+  dictate: () => Voice.start(),
   graphFit: () => graphView.fit(),
   localGraph: () => { document.body.classList.toggle("local"); updateLocal(); },
   search: async () => { if (!document.body.classList.contains("at-home")) await goHome(); $("#search").focus(); },
@@ -366,6 +367,8 @@ for (const k of ["rowAdd", "rowDel", "colAdd", "colDel", "tableDel"]) editing[k]
 
 async function command(name) {
   hideMenu();
+  // Com o ditado aberto, o atalho dele conclui; os outros comandos esperam.
+  if (Voice.open) { if (name === "dictate") Voice.finish(); return; }
   if (actions[name]) return actions[name]();
   if (isSheet()) { if (!document.body.classList.contains("at-home")) Sheet.run(name); return; }
   if (!doc || !editing[name] || document.body.classList.contains("reading")) return;

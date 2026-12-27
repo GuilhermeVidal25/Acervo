@@ -19,6 +19,12 @@ O Acervo é um app de código aberto para macOS, com interface minimalista, para
 - Digite `/` para inserir blocos, como no Notion
 - Exportação em **PDF** e **Markdown**
 
+### Ditado por voz
+- Clique em **Ditar** (ou ⇧⌘D), fale e veja o texto aparecer na hora
+- Português (Brasil), inglês e espanhol
+- A transcrição é feita no próprio Mac, com o reconhecimento de fala da Apple
+- Precisa do **macOS 26 ou mais novo**. Na primeira vez em cada idioma, o macOS pode baixar o modelo de voz
+
 ### Segundo cérebro
 - Ligue notas digitando `[[nome da nota]]`
 - Marque assuntos com `#tags`
@@ -38,7 +44,7 @@ Uma ponte local (MCP) deixa o Claude consultar suas notas e usá-las como contex
 
 ## Requisitos
 
-- Um Mac com **macOS 13 (Ventura) ou mais novo**
+- Um Mac com **macOS 13 (Ventura) ou mais novo** (o ditado por voz precisa do macOS 26)
 - As ferramentas de linha de comando da Apple (gratuitas)
 
 Não há versão para Windows, Linux, iPhone ou iPad. A interface está em português.
@@ -87,6 +93,7 @@ Arraste o app para o Lixo. As notas continuam em `Documentos/Acervo` até você 
 | Atalho | Ação |
 | --- | --- |
 | ⌘N | Nova nota |
+| ⇧⌘D | Ditar |
 | ⇧⌘N | Nova planilha |
 | ⌘O | Abrir arquivo |
 | ⇧⌘F | Buscar |
@@ -136,6 +143,7 @@ Para remover: `claude mcp remove --scope user acervo`
 | --- | --- |
 | `Sources/main.swift` | Janela, menus, arquivos e exportação (Swift) |
 | `Sources/mcp.swift` | Ponte MCP |
+| `Sources/voice.swift` e `Resources/voice.js` | Ditado por voz |
 | `Resources/app.js` | Editor e tela inicial |
 | `Resources/markdown.js` | Conversão entre Markdown e o editor |
 | `Resources/sheet.js` | Planilha e fórmulas |

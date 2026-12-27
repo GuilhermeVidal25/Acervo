@@ -120,6 +120,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     /// Data de modificação de cada arquivo como o app o viu pela última vez.
     var seen: [String: Date] = [:]
     var printDone: ((Bool) -> Void)?
+    var dictation: Any?  // Dictation, que só existe no macOS 26 ou mais novo
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
@@ -194,6 +195,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                 replyHandler(name, nil)
             case "search": replyHandler(search(str("query")), nil)
             case "notes": replyHandler(allNotes(), nil)
+            case "dictate": startDictation(str("lang"), id: body["id"] as? Int ?? 0, reply: replyHandler)
+            case "dictateStop": stopDictation { replyHandler(true, nil) }
             case "move": replyHandler(try move(str("path"), to: str("project"), text: str("text")), nil)
             case "changed":
                 let path = str("path")
@@ -511,6 +514,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        // Janela fechada não continua ouvindo.
+        web.callAsyncJavaScript("Voice.cancel()", arguments: [:], in: nil, in: .page)
         flush { ok in if ok { sender.orderOut(nil) } else if self.confirmDiscard() { sender.orderOut(nil) } }
         return false
     }
@@ -523,6 +528,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     // Ao voltar para o app, recarrega o que foi alterado por fora.
     func applicationDidBecomeActive(_ notification: Notification) {
         if ready { web.callAsyncJavaScript("await refresh()", arguments: [:], in: nil, in: .page) }
+    }
+
+    // MARK: - Ditado
+
+    func startDictation(_ language: String, id: Int, reply: @escaping (Any?, String?) -> Void) {
+        #if compiler(>=6.2)
+        if #available(macOS 26, *) {
+            stopDictation {}
+            let session = Dictation()
+            dictation = session
+            var file: URL?
+            #if TESTING
+            file = ProcessInfo.processInfo.environment["ACERVO_AUDIO"].map { URL(fileURLWithPath: $0) }
+            #endif
+            Task { @MainActor in
+                do {
+                    try await session.start(language: language, file: file) { kind, text in
+                        self.web.callAsyncJavaScript("Voice.event(id, kind, text)", arguments: ["id": id, "kind": kind, "text": text], in: nil, in: .page)
+                    }
+                    reply(true, nil)
+                } catch {
+                    await session.stop()
+                    reply(nil, error.localizedDescription)
+                }
+            }
+            return
+        }
+        #endif
+        reply(nil, "O ditado precisa do macOS 26 ou mais novo.")
+    }
+
+    func stopDictation(done: @escaping () -> Void) {
+        #if compiler(>=6.2)
+        if #available(macOS 26, *), let session = dictation as? Dictation {
+            dictation = nil
+            Task { @MainActor in
+                await session.stop()
+                done()
+            }
+            return
+        }
+        #endif
+        done()
     }
 
     // MARK: - Menus
@@ -584,6 +632,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
 
         let insert = menu("Inserir")
         cmd(insert, "Imagem…", "image", "i", [.command, .shift])
+        cmd(insert, "Ditar…", "dictate", "d", [.command, .shift])
 
         let format = menu("Formatar")
         cmd(format, "Negrito", "bold", "b")
