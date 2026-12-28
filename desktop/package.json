@@ -1,0 +1,35 @@
+{
+  "name": "acervo",
+  "productName": "Acervo",
+  "version": "1.0.0",
+  "description": "Notas, planilhas e grafo em arquivos que são seus",
+  "author": "Guilherme Vidal",
+  "license": "MIT",
+  "homepage": "https://github.com/GuilhermeVidal25/Acervo",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/library.test.js",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.acervo.editor",
+    "productName": "Acervo",
+    "artifactName": "Acervo-${version}-${os}-${arch}.${ext}",
+    "files": ["main.js", "preload.js", "library.js", "icon.png"],
+    "extraResources": [
+      { "from": "../Resources", "to": "Resources" },
+      { "from": "mcp.js", "to": "mcp.js" }
+    ],
+    "fileAssociations": [
+      { "ext": "md", "name": "Markdown", "mimeType": "text/markdown", "role": "Editor" }
+    ],
+    "win": { "target": "nsis", "icon": "icon.png" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "linux": { "target": ["AppImage", "deb"], "icon": "icon.png", "category": "Office", "maintainer": "Guilherme Vidal <GuilhermeVidal25@users.noreply.github.com>" }
+  }
+}

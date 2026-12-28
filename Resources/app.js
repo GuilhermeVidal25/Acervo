@@ -9,6 +9,40 @@ let currentProject = null;  // projeto escolhido na tela inicial
 
 document.execCommand("defaultParagraphSeparator", false, "p");
 
+/* ---------- Windows e Linux (Electron) ---------- */
+
+const isElectron = !!window.acervo;
+if (isElectron) {
+  document.body.classList.add("electron");
+  // Os atalhos nas dicas usam Ctrl no lugar de ⌘.
+  if (window.acervo.platform !== "darwin") {
+    for (const el of document.querySelectorAll("[title],[placeholder]")) {
+      for (const name of ["title", "placeholder"]) {
+        const value = el.getAttribute(name);
+        if (value) el.setAttribute(name, value.replace("⇧⌘", "Ctrl+Shift+").replace("⌘", "Ctrl+"));
+      }
+    }
+  }
+}
+
+// Pede um texto. O Electron não tem a caixa prompt() do navegador.
+function ask(question, value = "") {
+  if (!isElectron) return Promise.resolve(prompt(question, value));
+  return new Promise(done => {
+    const box = document.createElement("dialog");
+    box.className = "ask";
+    box.innerHTML = '<form method="dialog"><label></label><input spellcheck="false"><footer><button value="no" formnovalidate>Cancelar</button><button value="ok">OK</button></footer></form>';
+    box.querySelector("label").textContent = question;
+    const input = box.querySelector("input");
+    input.value = value;
+    input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); box.close("ok"); } });
+    box.addEventListener("close", () => { done(box.returnValue === "ok" ? input.value : null); box.remove(); });
+    document.body.append(box);
+    box.showModal();
+    input.select();
+  });
+}
+
 /* ---------- Documento ---------- */
 
 const isSheet = () => doc?.kind === "sheet";
@@ -144,7 +178,7 @@ async function showRecents() {
   chip("Tudo", !currentProject, pick(null));
   for (const name of projects) chip(name, currentProject === name, pick(name));
   chip("+ Projeto", false, async () => {
-    const name = prompt("Nome do projeto")?.trim();
+    const name = (await ask("Nome do projeto"))?.trim();
     if (!name) return;
     try { pick(await native("newProject", { name }))(); } catch (e) { alert(e.message); }
   });
@@ -197,7 +231,7 @@ async function chooseProject() {
   const r = $('[data-menu="share"]').getBoundingClientRect();
   showMenu([
     ...projects.map(name => [name, () => moveTo(name)]),
-    ["Novo projeto…", async () => { const name = prompt("Nome do projeto")?.trim(); if (name) moveTo(await native("newProject", { name })); }],
+    ["Novo projeto…", async () => { const name = (await ask("Nome do projeto"))?.trim(); if (name) moveTo(await native("newProject", { name })); }],
     ["Sem projeto", () => moveTo("")]
   ], r.left, r.bottom + 4);
 }
@@ -347,10 +381,10 @@ const editing = {
   ul: () => exec("insertUnorderedList"), ol: () => exec("insertOrderedList"), task: makeTasks,
   image: () => addImages(note => native("pickImages", { note })),
   table: () => insertBlock(TABLE, "th"), hr: () => insertBlock("<hr>"),
-  link: () => {
+  link: async () => {
     const a = closest("a");
     const range = getSelection().rangeCount ? getSelection().getRangeAt(0).cloneRange() : null;
-    let url = prompt("Endereço do link (deixe vazio para remover)", a?.getAttribute("href") || "https://");
+    let url = await ask("Endereço do link (deixe vazio para remover)", a?.getAttribute("href") || "https://");
     if (url === null || !range) return;
     editor.focus();
     getSelection().removeAllRanges();
@@ -373,7 +407,8 @@ async function command(name) {
   if (isSheet()) { if (!document.body.classList.contains("at-home")) Sheet.run(name); return; }
   if (!doc || !editing[name] || document.body.classList.contains("reading")) return;
   restore();
-  editing[name]();
+  const pending = editing[name]();
+  if (pending?.then) await pending;
   normalize();
   changed();
   buildOutline();
@@ -388,7 +423,8 @@ function showImage(img) {
   let rel = src;
   try { rel = decodeURIComponent(src); } catch {}
   const full = rel.startsWith("/") ? rel : doc.path.slice(0, doc.path.lastIndexOf("/") + 1) + rel;
-  img.src = "acervo-img://local" + full.split("/").map(encodeURIComponent).join("/");
+  // No Windows o caminho começa pela letra do disco, sem a barra.
+  img.src = "acervo-img://local" + (full.startsWith("/") ? "" : "/") + full.split("/").map(encodeURIComponent).join("/");
 }
 new MutationObserver(() => editor.querySelectorAll("img[data-src]:not([src])").forEach(showImage))
   .observe(editor, { childList: true, subtree: true });
@@ -448,12 +484,14 @@ document.addEventListener("drop", e => {
   const range = document.caretRangeFromPoint(e.clientX, e.clientY);
   if (range && editor.contains(range.startContainer)) lastRange = range;
   if (lastRange) { editor.focus({ preventScroll: true }); getSelection().removeAllRanges(); getSelection().addRange(lastRange); }
-  addImages(async note => {
-    const paths = [];
-    for (const f of files) paths.push(...await native("image", { note, data: await toBase64(f), ext: f.name.split(".").pop() || f.type.split("/")[1] }));
-    return paths;
-  });
+  addImages(note => storeDropped(files, note));
 });
+
+async function storeDropped(files, note) {
+  const paths = [];
+  for (const f of files) paths.push(...await native("image", { note, data: await toBase64(f), ext: f.name.split(".").pop() || f.type.split("/")[1] }));
+  return paths;
+}
 
 // Um clique seleciona a imagem, para apagar ou recortar.
 editor.addEventListener("click", e => {
@@ -587,7 +625,7 @@ const menus = {
     ["Exportar como Markdown (.md)…", actions.md],
     ...(isSheet() ? [["Exportar como CSV (Excel, Numbers)…", actions.csv]] : []),
     ["Mover para projeto…", () => setTimeout(chooseProject)],
-    ["Mostrar no Finder", async () => { dirty = dirty || !doc.path; if (await flush()) native("reveal", { path: doc.path }); }]
+    [isElectron ? "Mostrar na pasta" : "Mostrar no Finder", async () => { dirty = dirty || !doc.path; if (await flush()) native("reveal", { path: doc.path }); }]
   ]
 };
 
@@ -729,7 +767,7 @@ editor.addEventListener("keydown", e => {
     if (cell) { e.preventDefault(); exec("insertLineBreak"); }
     else if (pre) {
       e.preventDefault();
-      if (e.metaKey) {
+      if (e.metaKey || e.ctrlKey) {
         const p = document.createElement("p");
         p.innerHTML = "<br>";
         pre.after(p);
@@ -749,7 +787,9 @@ editor.addEventListener("paste", e => {
   const text = data.getData("text/plain"), html = data.getData("text/html");
   // Imagem copiada (captura de tela, navegador) ou arquivo de imagem copiado no Finder.
   const ownContent = /data-src=/.test(html);
-  if (!ownContent && (!text.trim() || data.types.includes("Files"))) {
+  const files = [...data.files].filter(isImage);
+  if (isElectron && !ownContent && files.length) addImages(note => storeDropped(files, note));
+  else if (!ownContent && (!text.trim() || data.types.includes("Files"))) {
     addImages(note => native("pasteImages", { note })).then(added => { if (!added) pasteText(text, html); });
   } else pasteText(text, html);
 });
@@ -782,7 +822,7 @@ editor.addEventListener("click", e => {
   if (a?.dataset.target) { e.preventDefault(); openWiki(a.dataset.target); return; }
   if (a) {
     e.preventDefault();
-    if (e.metaKey || document.body.classList.contains("reading")) location.href = a.getAttribute("href");
+    if (e.metaKey || e.ctrlKey || document.body.classList.contains("reading")) location.href = a.getAttribute("href");
   }
 });
 

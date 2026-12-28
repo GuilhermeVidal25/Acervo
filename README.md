@@ -47,7 +47,7 @@ Uma ponte local (MCP) deixa o Claude consultar suas notas e usá-las como contex
 - Um Mac com **macOS 13 (Ventura) ou mais novo** (o ditado por voz precisa do macOS 26)
 - As ferramentas de linha de comando da Apple (gratuitas)
 
-Não há versão para Windows, Linux, iPhone ou iPad. A interface está em português.
+Para Windows e Linux há uma [versão beta](#windows-e-linux-beta). Não há versão para iPhone ou iPad. A interface está em português.
 
 ## Como instalar
 
@@ -82,6 +82,22 @@ Feche o Acervo, arraste o app antigo para o Lixo, baixe a versão nova e rode `b
 ### Desinstalar
 
 Arraste o app para o Lixo. As notas continuam em `Documentos/Acervo` até você apagá-las.
+
+## Windows e Linux (beta)
+
+A versão para Windows e Linux usa o mesmo editor, com notas, planilhas, grafo, PDF e a ponte com o Claude. **Não tem ditado por voz.** Ela passa por testes automáticos, mas ainda é pouco usada em computadores reais: se algo falhar, abra uma *Issue*.
+
+Para rodar a partir do código, instale o [Node.js](https://nodejs.org) 22 ou mais novo, baixe o projeto e, no terminal, dentro da pasta dele:
+
+```bash
+cd desktop
+npm ci
+npm start
+```
+
+Para gerar o instalador (`.exe` no Windows; `.AppImage` e `.deb` no Linux), rode `npm run dist`. O resultado fica em `desktop/dist`. Os instaladores não têm assinatura digital, então o Windows pode avisar que o editor é desconhecido.
+
+As notas ficam na pasta `Acervo` dentro de Documentos. Nos atalhos abaixo, use **Ctrl** no lugar de ⌘. Para conectar ao Claude, use o menu **Ajuda → Conectar ao Claude**.
 
 ## Primeiros passos
 
@@ -150,7 +166,7 @@ Para remover: `claude mcp remove --scope user acervo`
 | `Resources/graph.js` | Grafo das notas |
 | `build.sh` | Gera o `Acervo.app` |
 
-Sem dependências externas. Para compilar sem instalar, rode `bash build.sh` e abra `build/Acervo.app`. Sugestões e correções são bem-vindas em *Issues* e *Pull requests*.
+A versão do Mac não tem dependências externas. A de Windows e Linux (pasta `desktop/`) usa Electron. Para compilar sem instalar, rode `bash build.sh` e abra `build/Acervo.app`. Sugestões e correções são bem-vindas em *Issues* e *Pull requests*.
 
 ## Licença
 

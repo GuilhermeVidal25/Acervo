@@ -1,0 +1,31 @@
+// Roteiro que roda dentro do app (Electron): salvar, Markdown, imagem, grafo, caixa de texto.
+const wait = (ms = 400) => new Promise(f => setTimeout(f, ms));
+const check = (ok, what) => { if (!ok) throw new Error(what); };
+await command("new");
+exec("insertText", "Teste");
+const md = "# Teste\n\n**negrito** e [[Outra|apelido]] #tag\n\n- um\n- dois\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n- [x] feito\n\n> citação\n";
+load(null, md, "Teste"); const first = markdown(); load(null, first, "Teste"); check(markdown() === first, "Markdown mudou na volta");
+dirty = true; check(await flush(), "não salvou");
+const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpU2wAAAABJRU5ErkJggg==";
+caret(editor.lastElementChild);
+check(await addImages(async note => native("image", { note, data: png, ext: "png" })), "imagem não entrou");
+await wait();
+const img = editor.querySelector("img");
+await img.decode();
+check(img.naturalWidth === 1, "imagem não carregou");
+await flush();
+const answer = ask("Nome", "abc"); await wait(100); document.querySelector("dialog.ask button[value=ok]").click();
+check(await answer === "abc", "caixa de texto");
+await command("newSheet"); await wait();
+check(isSheet(), "planilha não abriu");
+// digitação pelo teclado: atalhos do Markdown, menu / e link [[
+const type = async text => { await native("testType", { text }); await wait(200); };
+await command("new"); await type("Atalhos"); caret(editor.lastElementChild);
+await type("- item"); check(markdown().includes("\n- item"), "atalho de lista");
+await command("new"); await type("Links"); caret(editor.lastElementChild);
+await type("/"); check(menu.style.display === "block", "menu / não abriu"); hideMenu();
+await type(" [["); check([...menu.children].some(b => b.textContent === "Teste"), "sugestão de link");
+await type("Teste]]"); check(markdown().includes("[[Teste]]"), "link não criado");
+await flush();
+await command("graph"); await wait(1500);
+return $("#graphInfo").textContent;

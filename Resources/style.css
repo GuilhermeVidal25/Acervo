@@ -1,7 +1,7 @@
 :root {
   --bg: #fff; --ink: #1f1e1d; --soft: #77746e; --line: #e5e3df; --fill: #f4f4f2; --accent: #2f6feb;
-  --serif: ui-serif, "New York", Charter, Georgia, serif;
-  --sans: -apple-system, BlinkMacSystemFont, sans-serif;
+  --serif: ui-serif, "New York", Charter, "Source Serif 4", Cambria, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, Cantarell, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--bg); color: var(--ink); font: 14px var(--sans); -webkit-font-smoothing: antialiased; }
@@ -198,3 +198,12 @@ body.sheet #tools, body.sheet #page, body.sheet #outline, body.sheet #tableTools
 #voice #voiceInsert { background: var(--ink); border-color: var(--ink); color: #fff; }
 #voice #voiceInsert:disabled { opacity: .35; }
 @media print { #voice { display: none !important; } }
+
+/* Windows e Linux: sem ditado; caixa para pedir textos. */
+body.electron [data-cmd=dictate] { display: none !important; }
+dialog.ask { margin: auto; width: min(420px, calc(100vw - 48px)); padding: 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--bg); box-shadow: 0 20px 60px rgba(0,0,0,.22); }
+dialog.ask::backdrop { background: rgba(31,30,29,.28); }
+dialog.ask label { display: block; margin-bottom: 10px; }
+dialog.ask input { width: 100%; padding: 8px 10px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
+dialog.ask footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+dialog.ask button { padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; }
