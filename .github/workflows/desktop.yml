@@ -52,6 +52,22 @@ jobs:
         with:
           path: files
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+      - run: |
+          cat > notas.md <<'FIM'
+          Primeira versão do Acervo para Windows e Linux. É uma **beta**: passou em testes automáticos, mas ainda não foi usada em computadores reais. Se algo falhar, abra uma *Issue*.
+
+          Não tem ditado por voz. A versão do Mac é montada a partir do código (veja o README).
+
+          ### Qual arquivo baixar
+          - **Windows:** o `.exe`
+          - **Ubuntu, Debian e Mint:** o `.deb`
+          - **Outras distribuições Linux:** o `.AppImage`
+
+          ### Avisos que podem aparecer
+          **Windows: "O Windows protegeu o computador".** Os instaladores não têm assinatura digital (um certificado pago). Se você baixou desta página, clique em **Mais informações** e em **Executar assim mesmo**.
+
+          **Linux, AppImage:** antes de abrir, permita a execução (`chmod +x Acervo-*.AppImage`). Algumas distribuições também exigem o pacote FUSE 2. No Ubuntu 24.04 ou mais novo, o AppImage pode não abrir por causa de uma restrição de segurança; use o `.deb`.
+          FIM
+          gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Acervo $GITHUB_REF_NAME (beta) para Windows e Linux" --notes-file notas.md --prerelease
         env:
           GH_TOKEN: ${{ github.token }}

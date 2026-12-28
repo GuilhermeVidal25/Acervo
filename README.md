@@ -87,7 +87,9 @@ Arraste o app para o Lixo. As notas continuam em `Documentos/Acervo` até você 
 
 A versão para Windows e Linux usa o mesmo editor, com notas, planilhas, grafo, PDF e a ponte com o Claude. **Não tem ditado por voz.** Ela passa por testes automáticos, mas ainda é pouco usada em computadores reais: se algo falhar, abra uma *Issue*.
 
-Para rodar a partir do código, instale o [Node.js](https://nodejs.org) 22 ou mais novo, baixe o projeto e, no terminal, dentro da pasta dele:
+**Baixe o instalador** na [página de Releases](https://github.com/GuilhermeVidal25/Acervo/releases). Lá também estão os avisos que o Windows e o Linux podem mostrar.
+
+Se preferir rodar a partir do código, instale o [Node.js](https://nodejs.org) 22 ou mais novo, baixe o projeto e, no terminal, dentro da pasta dele:
 
 ```bash
 cd desktop
