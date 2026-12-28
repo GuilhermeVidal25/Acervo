@@ -641,6 +641,16 @@ document.addEventListener("click", e => {
   showMenu(menus[b.dataset.menu](), r.left, r.bottom + 4);
 });
 $("#block").onchange = e => command(e.target.value);
+// Fora do Mac, as fontes da lista não existem: oferece só as que o computador tem.
+if (isElectron && window.acervo.platform !== "darwin") {
+  const pen = document.createElement("canvas").getContext("2d");
+  const width = family => { pen.font = `72px ${family}`; return pen.measureText("mmmmmwwwwlliiOQ0123").width; };
+  const installed = name => ["monospace", "serif"].some(base => width(`"${name}", ${base}`) !== width(base));
+  const found = ["Arial", "Calibri", "Cambria", "Cantarell", "Comic Sans MS", "Consolas", "DejaVu Sans", "DejaVu Serif", "Georgia", "Inter",
+    "Liberation Sans", "Liberation Serif", "Noto Sans", "Noto Serif", "Roboto", "Segoe UI", "Times New Roman", "Ubuntu", "Verdana"].filter(installed);
+  $("#font").replaceChildren(new Option("Fonte", ""), new Option("Sem serifa", "sans-serif"), new Option("Serifada", "serif"),
+    new Option("Monoespaçada", "monospace"), ...found.map(name => new Option(name, name)));
+}
 $("#font").onchange = e => {
   if (!e.target.value) return;
   restore();

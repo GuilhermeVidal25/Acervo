@@ -121,18 +121,18 @@ Se o botão não aparecer, clique com o botão direito no arquivo `.exe`, abra *
 No terminal, dentro da pasta onde o arquivo foi baixado:
 
 ```bash
-sudo apt install ./Acervo-1.0.0-linux-amd64.deb
+sudo apt install ./Acervo-1.0.1-linux-amd64.deb
 ```
 
 #### Linux: o `.AppImage` não abre com dois cliques
 Ele precisa de permissão para ser executado:
 
 ```bash
-chmod +x Acervo-1.0.0-linux-x86_64.AppImage
+chmod +x Acervo-1.0.1-linux-x86_64.AppImage
 ```
 
 ```bash
-./Acervo-1.0.0-linux-x86_64.AppImage
+./Acervo-1.0.1-linux-x86_64.AppImage
 ```
 
 #### Linux: erro citando `libfuse.so.2`
@@ -152,7 +152,7 @@ Algumas distribuições, como o Ubuntu 24.04 ou mais novo, restringem a proteç�
 - **Em outras distribuições, como último recurso:**
 
 ```bash
-./Acervo-1.0.0-linux-x86_64.AppImage --no-sandbox
+./Acervo-1.0.1-linux-x86_64.AppImage --no-sandbox
 ```
 
 Essa opção **desliga uma camada de segurança** do app. Use só com o arquivo baixado deste projeto e evite abrir arquivos de desconhecidos.

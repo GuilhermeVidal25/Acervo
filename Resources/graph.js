@@ -8,7 +8,8 @@ const Graph = (() => {
 
   const linksIn = text => [...withoutCode(text).matchAll(/\[\[([^\[\]\n]+?)\]\]/g)]
     .map(m => m[1].split(/\\?\|/)[0].split("#")[0].trim()).filter(Boolean);
-  const tagsIn = text => [...new Set([...withoutCode(text).matchAll(/(?:^|\s)#([\p{L}_][\p{L}\p{N}_\/-]*)/gu)].map(m => m[1].toLowerCase()))];
+  // Também contam as tags escritas como link ([#tag](…) ou [[#tag]]) ou em negrito e itálico.
+  const tagsIn = text => [...new Set([...withoutCode(text).replace(/\]\([^)\n]*\)/g, "]").matchAll(/(?:^|[\s\[*~>])#([\p{L}_][\p{L}\p{N}_\/-]*)/gu)].map(m => m[1].toLowerCase()))];
 
   // Encontra a nota de um link: pelo nome, ou "Projeto/Nome". Prefere o mesmo projeto.
   function resolve(notes, target, project = "") {

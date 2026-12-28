@@ -148,6 +148,13 @@ body.sheet #tools, body.sheet #page, body.sheet #outline, body.sheet #tableTools
 #editor li.task[data-done="true"] { color: var(--soft); }
 #editor blockquote { border-left: 3px solid var(--line); padding-left: 14px; color: var(--soft); }
 #editor blockquote > * + * { margin-top: 8px; }
+/* Citações seguidas aparecem como um bloco só, com a barra contínua. */
+#editor blockquote:has(+ blockquote) { margin-bottom: 0; padding-bottom: 8px; }
+/* Sem a fonte instalada (nota feita no Mac aberta em outro sistema), usa uma parecida. */
+#editor font[face="-apple-system"] { font-family: -apple-system, var(--sans); }
+#editor font[face="Helvetica Neue"], #editor font[face="Avenir Next"] { font-family: "Helvetica Neue", "Avenir Next", Arial, sans-serif; }
+#editor font[face="New York"], #editor font[face="Charter"] { font-family: "New York", Charter, var(--serif); }
+#editor font[face="Menlo"] { font-family: Menlo, ui-monospace, monospace; }
 #editor pre { background: var(--fill); border-radius: 8px; padding: 12px 14px; font: 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
 #editor code { background: var(--fill); border-radius: 4px; padding: 1px 4px; font: .88em ui-monospace, Menlo, monospace; }
 #editor hr { margin: 28px 0; }
