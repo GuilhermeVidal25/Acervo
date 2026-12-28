@@ -85,7 +85,7 @@ Arraste o app para o Lixo. As notas continuam em `Documentos/Acervo` até você 
 
 ## Windows e Linux (beta)
 
-A versão para Windows e Linux usa o mesmo editor, com notas, planilhas, grafo, PDF e a ponte com o Claude. **Não tem ditado por voz.** Ela passa por testes automáticos, mas ainda é pouco usada em computadores reais: se algo falhar, abra uma *Issue*.
+A versão para Windows e Linux usa o mesmo editor, com notas, planilhas, grafo, PDF e a ponte com o Claude. **Não tem ditado por voz.** Ela passa por testes automáticos, mas ainda é pouco usada em computadores reais.
 
 **Baixe o instalador** na [página de Releases](https://github.com/GuilhermeVidal25/Acervo/releases). Lá também estão os avisos que o Windows e o Linux podem mostrar.
 
@@ -97,9 +97,67 @@ npm ci
 npm start
 ```
 
-Para gerar o instalador (`.exe` no Windows; `.AppImage` e `.deb` no Linux), rode `npm run dist`. O resultado fica em `desktop/dist`. Os instaladores não têm assinatura digital, então o Windows pode avisar que o editor é desconhecido.
+Para gerar o instalador (`.exe` no Windows; `.AppImage` e `.deb` no Linux), rode `npm run dist`. O resultado fica em `desktop/dist`. As notas ficam na pasta `Acervo` dentro de Documentos. Nos atalhos abaixo, use **Ctrl** no lugar de ⌘. Para conectar ao Claude, use o menu **Ajuda → Conectar ao Claude**.
 
-As notas ficam na pasta `Acervo` dentro de Documentos. Nos atalhos abaixo, use **Ctrl** no lugar de ⌘. Para conectar ao Claude, use o menu **Ajuda → Conectar ao Claude**.
+### Qual arquivo baixar
+
+| Seu sistema | Arquivo |
+| --- | --- |
+| Windows | `.exe` |
+| Ubuntu, Debian, Mint | `.deb` (recomendado) |
+| Outras distribuições Linux | `.AppImage` |
+
+### Avisos e erros na instalação
+
+#### Windows: "O Windows protegeu o computador"
+Os instaladores não têm assinatura digital (um certificado pago), então o Windows não reconhece o autor. Baixe apenas da [página de Releases](https://github.com/GuilhermeVidal25/Acervo/releases) deste projeto e então:
+
+1. Clique em **Mais informações**.
+2. Clique em **Executar assim mesmo**.
+
+Se o botão não aparecer, clique com o botão direito no arquivo `.exe`, abra **Propriedades**, marque **Desbloquear** (se existir), confirme em **OK** e abra de novo. Em computadores de empresa ou escola, o bloqueio pode depender do administrador.
+
+#### Ubuntu, Debian, Mint: instalar o `.deb`
+No terminal, dentro da pasta onde o arquivo foi baixado:
+
+```bash
+sudo apt install ./Acervo-1.0.0-linux-amd64.deb
+```
+
+#### Linux: o `.AppImage` não abre com dois cliques
+Ele precisa de permissão para ser executado:
+
+```bash
+chmod +x Acervo-1.0.0-linux-x86_64.AppImage
+```
+
+```bash
+./Acervo-1.0.0-linux-x86_64.AppImage
+```
+
+#### Linux: erro citando `libfuse.so.2`
+Falta um pacote do sistema. Instale o da sua distribuição e abra de novo:
+
+| Distribuição | Comando |
+| --- | --- |
+| Ubuntu 24.04 ou mais novo | `sudo apt install libfuse2t64` |
+| Ubuntu 22.04, Debian 12 | `sudo apt install libfuse2` |
+| Fedora | `sudo dnf install fuse-libs` |
+| Arch | `sudo pacman -S fuse2` |
+
+#### Linux: erro citando `SUID sandbox` ou o AppImage fecha na hora
+Algumas distribuições, como o Ubuntu 24.04 ou mais novo, restringem a proteção que o app usa.
+
+- **No Ubuntu, Debian ou Mint:** instale o `.deb`, que é o caminho recomendado.
+- **Em outras distribuições, como último recurso:**
+
+```bash
+./Acervo-1.0.0-linux-x86_64.AppImage --no-sandbox
+```
+
+Essa opção **desliga uma camada de segurança** do app. Use só com o arquivo baixado deste projeto e evite abrir arquivos de desconhecidos.
+
+Se nada disso resolver, abra uma [Issue](https://github.com/GuilhermeVidal25/Acervo/issues) com a mensagem de erro.
 
 ## Primeiros passos
 
